@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekproof · Review your training week</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#182f2c;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:26px 28px 48px}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #d6ddd4}b.logo{font-size:21px;letter-spacing:-.8px}b.logo:before{content:'↗';background:#d7fb80;border-radius:9px;padding:3px 8px;margin-right:10px}
+small,.meta{font-size:13px;color:#516661}h1{font-size:clamp(32px,5vw,54px);line-height:1.04;letter-spacing:-2px;margin:26px 0 10px}p{margin:6px 0 16px}
+.note{background:#163d35;color:white;border-radius:16px;padding:22px 24px;margin:22px 0}.note b{color:#d7fb80}.note p{margin:6px 0 0;max-width:820px}.cap{font:700 12px monospace;letter-spacing:1.2px;text-transform:uppercase}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+article,details{background:white;border:1px solid #dbe1da;border-radius:16px;padding:18px}h2{font-size:22px;letter-spacing:-.6px;margin:12px 0 4px}article p{margin:0;color:#526960;font-size:14px}ul{padding:0;list-style:none;font-size:14px}li{margin:7px 0;display:flex;gap:12px}li strong{min-width:37px;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:10px;gap:3px;margin:18px 0}.bar span{border-radius:3px;background:#a6c8bc}.bar span:nth-child(2){background:#19765f}article:nth-child(2) .bar span:nth-child(2){background:#ef864c}
+button,select{font:inherit;font-size:14px;font-weight:600;cursor:pointer;border:1px solid #ccd6cf;background:white;color:#163d35;padding:11px 15px;border-radius:9px;max-width:100%}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{box-shadow:0 0 0 2px #4e967c}#approve{background:#153f35;color:white}#export:enabled{background:#d7fb80}footer{margin:18px 0 24px}summary{cursor:pointer;font-weight:650}details{margin-top:12px}pre{overflow:auto;font-size:12px;max-height:300px}#state{font-size:14px}a{color:inherit}.actions{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:720px){#cards{grid-template-columns:1fr}main{padding:18px}header small{font-size:11px}}
+</style>
+<main>
+<header><b class="logo">Weekproof</b><small>aitrainingplan.app concept · Synthetic activity · Recorded model run</small></header>
+<h1>Review your week</h1>
+<p id="goal"></p>
+<section class="note"><b class="cap" id="flag"></b><p id="reason"></p></section>
+<div class="row"><strong id="week"></strong><label class="meta">Schedule &nbsp;<select id="options" aria-label="Schedule"></select></label></div>
+<section id="cards"></section>
+<footer><span id="state" role="status"></span><div class="actions"><button id="approve">Approve this week</button><button id="export" disabled>Export .ics ↓</button></div></footer>
+<details open><summary>How the plan changed</summary><div id="steps"></div></details>
+<details><summary>Inspect the model handoffs and tool results</summary><pre id="trace"></pre></details>
+<p><small>Offline replay · No data leaves this page. Calendar events are all-day reminders. This synthetic example is for software testing.</small></p>
+</main>
+<script>
+// Pure functions shared between the standalone preview and Node tests.
+function approvalGate() {
+  let approved = null
+  return {
+    approve(plan) { approved = JSON.stringify(plan) },
+    reset() { approved = null },
+    matches(plan) { return approved !== null && approved === JSON.stringify(plan) },
+    export(plan) {
+      if (!this.matches(plan)) throw Error('Review this version before exporting')
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'
+      const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Weekproof//Training Week//EN']
+      for (const row of plan) {
+        const day = row.date.replaceAll('-', '')
+        const notes = row.blocks.map(([n,s]) => n+' min '+s).join('\\n')
+        lines.push('BEGIN:VEVENT','UID:'+day+'@weekproof.example','DTSTAMP:'+stamp,
+          'DTSTART;VALUE=DATE:'+day, 'SUMMARY:'+row.kind+' - '+row.minutes+' min',
+          'DESCRIPTION:'+notes,'END:VEVENT')
+      }
+      lines.push('END:VCALENDAR')
+      // All calendar strings are ASCII from the fixed catalog.
+      return lines.map(line => line.replace(/(.{73})(?=.)/g,'$1\r\n ')).join('\r\n')+'\r\n'
+    }
+  }
+}
+if (typeof module !== 'undefined') module.exports = approvalGate
+
+const run={"model":"Qwen3.5-9B-Q6_K","profile":{"week":"2027-01-04","goal":"Prepare for a weekend charity ride. Keep one gym session. I prefer intervals on Monday and a long easy ride on Saturday.","slots":{"Mon":35,"Wed":35,"Sat":60},"history":[{"id":"ride-41","date":"2026-12-29","kind":"intervals","minutes":35,"completed":true},{"id":"gym-42","date":"2026-12-31","kind":"strength","minutes":30,"completed":true},{"id":"ride-43","date":"2027-01-02","kind":"endurance","minutes":50,"completed":true}],"late_sync":[{"id":"ride-44","date":"2027-01-03","kind":"intervals","minutes":30,"completed":true}]},"draft":[{"day":"Mon","date":"2027-01-04","key":"tempo","kind":"intervals","minutes":35,"blocks":[[10,"Easy warm-up"],[20,"4 rounds of 2 min brisk + 3 min easy"],[5,"Cool down"]]},{"day":"Wed","date":"2027-01-06","key":"gym","kind":"strength","minutes":30,"blocks":[[5,"Gentle mobility"],[20,"Light rows and presses with rest between sets"],[5,"Easy mobility"]]},{"day":"Sat","date":"2027-01-09","key":"long","kind":"endurance","minutes":60,"blocks":[[10,"Ease in"],[40,"Conversational cycling"],[10,"Cool down"]]}],"issues":["Mon intervals follow a hard ride on 2027-01-03"],"allowed":{"1":{"Mon":"gym","Wed":"tempo","Sat":"long"},"2":{"Mon":"core","Wed":"tempo","Sat":"long"},"3":{"Mon":"gym","Wed":"spin","Sat":"long"},"4":{"Mon":"gym","Wed":"tempo","Sat":"base"}},"decision":{"id":"4"},"plan":[{"day":"Mon","date":"2027-01-04","key":"gym","kind":"strength","minutes":30,"blocks":[[5,"Gentle mobility"],[20,"Light rows and presses with rest between sets"],[5,"Easy mobility"]]},{"day":"Wed","date":"2027-01-06","key":"tempo","kind":"intervals","minutes":35,"blocks":[[10,"Easy warm-up"],[20,"4 rounds of 2 min brisk + 3 min easy"],[5,"Cool down"]]},{"day":"Sat","date":"2027-01-09","key":"base","kind":"endurance","minutes":50,"blocks":[[10,"Ease in"],[30,"Conversational cycling"],[10,"Cool down"]]}],"alternatives":{"1":[{"day":"Mon","date":"2027-01-04","key":"gym","kind":"strength","minutes":30,"blocks":[[5,"Gentle mobility"],[20,"Light rows and presses with rest between sets"],[5,"Easy mobility"]]},{"day":"Wed","date":"2027-01-06","key":"tempo","kind":"intervals","minutes":35,"blocks":[[10,"Easy warm-up"],[20,"4 rounds of 2 min brisk + 3 min easy"],[5,"Cool down"]]},{"day":"Sat","date":"2027-01-09","key":"long","kind":"endurance","minutes":60,"blocks":[[10,"Ease in"],[40,"Conversational cycling"],[10,"Cool down"]]}],"2":[{"day":"Mon","date":"2027-01-04","key":"core","kind":"strength","minutes":25,"blocks":[[5,"Gentle mobility"],[15,"Alternate dead bugs and bird dogs with rest"],[5,"Easy mobility"]]},{"day":"Wed","date":"2027-01-06","key":"tempo","kind":"intervals","minutes":35,"blocks":[[10,"Easy warm-up"],[20,"4 rounds of 2 min brisk + 3 min easy"],[5,"Cool down"]]},{"day":"Sat","date":"2027-01-09","key":"long","kind":"endurance","minutes":60,"blocks":[[10,"Ease in"],[40,"Conversational cycling"],[10,"Cool down"]]}],"3":[{"day":"Mon","date":"2027-01-04","key":"gym","kind":"strength","minutes":30,"blocks":[[5,"Gentle mobility"],[20,"Light rows and presses with rest between sets"],[5,"Easy mobility"]]},{"day":"Wed","date":"2027-01-06","key":"spin","kind":"intervals","minutes":30,"blocks":[[8,"Easy warm-up"],[18,"3 rounds of 3 min brisk + 3 min easy"],[4,"Cool down"]]},{"day":"Sat","date":"2027-01-09","key":"long","kind":"endurance","minutes":60,"blocks":[[10,"Ease in"],[40,"Conversational cycling"],[10,"Cool down"]]}],"4":[{"day":"Mon","date":"2027-01-04","key":"gym","kind":"strength","minutes":30,"blocks":[[5,"Gentle mobility"],[20,"Light rows and presses with rest between sets"],[5,"Easy mobility"]]},{"day":"Wed","date":"2027-01-06","key":"tempo","kind":"intervals","minutes":35,"blocks":[[10,"Easy warm-up"],[20,"4 rounds of 2 min brisk + 3 min easy"],[5,"Cool down"]]},{"day":"Sat","date":"2027-01-09","key":"base","kind":"endurance","minutes":50,"blocks":[[10,"Ease in"],[30,"Conversational cycling"],[10,"Cool down"]]}]}}
+const el=id=>document.getElementById(id)
+const gate=approvalGate()
+const selected=run.decision.id
+const names={strength:'Gym',intervals:'Bike intervals',endurance:'Endurance ride'}
+const describe=rows=>rows.map(r=>r.day+' '+names[r.kind]+' ('+r.minutes+' min)').join(' · ')
+const add=(parent,tag,text)=>{const child=document.createElement(tag);child.textContent=text;parent.append(child);return child}
+el('goal').textContent=run.profile.goal
+el('trace').textContent=JSON.stringify(run,null,2)
+el('flag').textContent=run.issues.length?'Late sync · Draft blocked':'Draft check passed'
+el('reason').textContent=run.issues.length?run.issues.join('. ')+'. The planner only saw the initial history. The reviewer used the new ride too.':'The new history did not invalidate this draft.'
+for(const [id,rows] of Object.entries(run.alternatives)){
+ const opt=add(el('options'),'option',(id===selected?'Reviewer’s pick':'Option '+id)+' · '+rows.reduce((s,r)=>s+r.minutes,0)+' min')
+ opt.value=id
+}
+el('options').value=selected
+for(const [title,text] of [['1  /  Planner',describe(run.draft)],['2  /  Check',run.issues.join('. ')||'Passed'],['3  /  Reviewer',describe(run.plan)]]){
+ const line=add(el('steps'),'p','');add(line,'strong',title+'   ');add(line,'div',text).className='meta'
+}
+const active=()=>run.alternatives[el('options').value]
+function refresh(){
+ const ok=gate.matches(active())
+ el('state').textContent=ok?'Approved · Calendar ready':'Awaiting your approval · Export locked'
+ el('export').disabled=!ok
+ el('approve').textContent=ok?'Revoke approval':'Approve this week'
+}
+function render(){
+ gate.reset()
+ el('cards').replaceChildren()
+ const fmt=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})
+ el('week').textContent='Week of '+fmt.format(new Date(run.profile.week))+' '+run.profile.week.slice(0,4)+' · '+active().length+' sessions'
+ for(const r of active()){
+  const card=add(el('cards'),'article','')
+  add(card,'div',r.day+' · '+fmt.format(new Date(r.date))).className='cap'
+  add(card,'h2',names[r.kind])
+  add(card,'p',r.minutes+' min of '+run.profile.slots[r.day]+' available')
+  const bar=add(card,'div','');bar.className='bar'
+  const list=add(card,'ul','')
+  for(const [minutes,block] of r.blocks){
+   add(bar,'span','').style.flex=minutes
+   const li=add(list,'li','');add(li,'strong',minutes+'m');add(li,'span',block)
+  }
+ }
+ refresh()
+}
+el('options').onchange=render
+el('approve').onclick=()=>{if(gate.matches(active()))gate.reset();else gate.approve(active());refresh()}
+el('export').onclick=()=>{
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([gate.export(active())],{type:'text/calendar'}))
+ link.download='weekproof-'+run.profile.week+'.ics'
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+render()
+</script></html>
