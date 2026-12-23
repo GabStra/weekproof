@@ -1,0 +1,202 @@
+{
+  "model": "Qwen3.5-9B-Q6_K",
+  "profile": {
+    "week": "2027-01-04",
+    "goal": "Prepare for a weekend charity ride. Keep one gym session. I prefer intervals on Monday and a long easy ride on Saturday.",
+    "slots": {
+      "Mon": 35,
+      "Wed": 35,
+      "Sat": 60
+    },
+    "history": [
+      {
+        "id": "ride-41",
+        "date": "2026-12-29",
+        "kind": "intervals",
+        "minutes": 35,
+        "completed": true
+      },
+      {
+        "id": "gym-42",
+        "date": "2026-12-31",
+        "kind": "strength",
+        "minutes": 30,
+        "completed": true
+      },
+      {
+        "id": "ride-43",
+        "date": "2027-01-02",
+        "kind": "endurance",
+        "minutes": 50,
+        "completed": true
+      }
+    ],
+    "late_sync": [
+      {
+        "id": "ride-44",
+        "date": "2027-01-03",
+        "kind": "intervals",
+        "minutes": 30,
+        "completed": true
+      }
+    ]
+  },
+  "draft": [
+    {
+      "day": "Mon",
+      "date": "2027-01-04",
+      "key": "tempo",
+      "kind": "intervals",
+      "minutes": 35,
+      "blocks": [
+        [
+          10,
+          "Easy warm-up"
+        ],
+        [
+          20,
+          "4 rounds of 2 min brisk + 3 min easy"
+        ],
+        [
+          5,
+          "Cool down"
+        ]
+      ]
+    },
+    {
+      "day": "Wed",
+      "date": "2027-01-06",
+      "key": "gym",
+      "kind": "strength",
+      "minutes": 30,
+      "blocks": [
+        [
+          5,
+          "Gentle mobility"
+        ],
+        [
+          20,
+          "Light rows and presses with rest between sets"
+        ],
+        [
+          5,
+          "Easy mobility"
+        ]
+      ]
+    },
+    {
+      "day": "Sat",
+      "date": "2027-01-09",
+      "key": "long",
+      "kind": "endurance",
+      "minutes": 60,
+      "blocks": [
+        [
+          10,
+          "Ease in"
+        ],
+        [
+          40,
+          "Conversational cycling"
+        ],
+        [
+          10,
+          "Cool down"
+        ]
+      ]
+    }
+  ],
+  "issues": [
+    "Mon intervals follow a hard ride on 2027-01-03"
+  ],
+  "allowed": {
+    "1": {
+      "Mon": "gym",
+      "Wed": "tempo",
+      "Sat": "long"
+    },
+    "2": {
+      "Mon": "core",
+      "Wed": "tempo",
+      "Sat": "long"
+    },
+    "3": {
+      "Mon": "gym",
+      "Wed": "spin",
+      "Sat": "long"
+    },
+    "4": {
+      "Mon": "gym",
+      "Wed": "tempo",
+      "Sat": "base"
+    }
+  },
+  "decision": {
+    "id": "4"
+  },
+  "plan": [
+    {
+      "day": "Mon",
+      "date": "2027-01-04",
+      "key": "gym",
+      "kind": "strength",
+      "minutes": 30,
+      "blocks": [
+        [
+          5,
+          "Gentle mobility"
+        ],
+        [
+          20,
+          "Light rows and presses with rest between sets"
+        ],
+        [
+          5,
+          "Easy mobility"
+        ]
+      ]
+    },
+    {
+      "day": "Wed",
+      "date": "2027-01-06",
+      "key": "tempo",
+      "kind": "intervals",
+      "minutes": 35,
+      "blocks": [
+        [
+          10,
+          "Easy warm-up"
+        ],
+        [
+          20,
+          "4 rounds of 2 min brisk + 3 min easy"
+        ],
+        [
+          5,
+          "Cool down"
+        ]
+      ]
+    },
+    {
+      "day": "Sat",
+      "date": "2027-01-09",
+      "key": "base",
+      "kind": "endurance",
+      "minutes": 50,
+      "blocks": [
+        [
+          10,
+          "Ease in"
+        ],
+        [
+          30,
+          "Conversational cycling"
+        ],
+        [
+          10,
+          "Cool down"
+        ]
+      ]
+    }
+  ]
+}

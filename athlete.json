@@ -1,0 +1,13 @@
+{
+  "week": "2027-01-04",
+  "goal": "Prepare for a weekend charity ride. Keep one gym session. I prefer intervals on Monday and a long easy ride on Saturday.",
+  "slots": {"Mon": 35, "Wed": 35, "Sat": 60},
+  "history": [
+    {"id": "ride-41", "date": "2026-12-29", "kind": "intervals", "minutes": 35, "completed": true},
+    {"id": "gym-42", "date": "2026-12-31", "kind": "strength", "minutes": 30, "completed": true},
+    {"id": "ride-43", "date": "2027-01-02", "kind": "endurance", "minutes": 50, "completed": true}
+  ],
+  "late_sync": [
+    {"id": "ride-44", "date": "2027-01-03", "kind": "intervals", "minutes": 30, "completed": true}
+  ]
+}
